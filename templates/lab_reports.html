@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optional Lab Reports - Women's Health AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(-45deg, #caf4ff, #f9f8f8, #f4cef4, #c8eafb);
+    background-size: 400% 400%;
+    animation: gradientFlow 12s ease infinite;
+    margin: 0;
+    padding: 0;
+  }
+
+  @keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+    .container {
+      max-width: 900px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      transition: all 0.3s ease;
+    }
+
+    .container:hover {
+      box-shadow: 0 8px 25px rgba(142, 36, 170, 0.2);
+    }
+
+    h1 {
+      text-align: center;
+      color: #8e24aa;
+      margin-bottom: 15px;
+      font-size: 28px;
+    }
+
+    p.note {
+      text-align: center;
+      color: #7b1fa2;
+      font-size: 15px;
+      margin-bottom: 25px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    fieldset {
+      border: 2px solid  #7e0bc1;
+      border-radius: 15px;
+      padding: 20px 25px;
+      background: #fdf7fd;
+    }
+
+    legend {
+      font-weight: bold;
+      color: #6a1b9a;
+      padding: 0 10px;
+      font-size: 17px;
+    }
+
+    label {
+      display: block;
+      margin-top: 12px;
+      color: #4a148c;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #d1c4e9;
+      background: #fafafa;
+      font-size: 15px;
+      margin-top: 5px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #ab47bc;
+      box-shadow: 0 0 4px rgba(171, 71, 188, 0.3);
+    }
+
+    .note {
+      font-size: 13px;
+      color: #9c27b0;
+      font-style: italic;
+    }
+
+    button {
+      background: linear-gradient(90deg,#7e0bc1, #ba28f4);
+      color: white;
+      border: none;
+      padding: 14px 35px;
+      border-radius: 30px;
+      font-size: 17px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s ease;
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #886cf8, #fce1f0);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(151, 13, 238, 0.3);
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 25px;
+      color: #6a1b9a;
+      font-size: 14px;
+    }
+
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1> Optional Lab Reports</h1>
+    <p class="note">If you don’t have lab results, you can leave these fields blank and continue.</p>
+
+    <form action="{{ url_for('health_fitness') }}" method="POST">
+        <!-- Preserve all previous checkbox selections -->
+        {% for key, values in request.form.lists() %}
+            {% for v in values %}
+                <input type="hidden" name="{{ key }}" value="{{ v }}">
+            {% endfor %}
+        {% endfor %}
+
+        <input type="hidden" name="bmi" value="{{ data['bmi'] }}">
+        <input type="hidden" name="cycle" value="{{ data['cycle'] }}">
+        <input type="hidden" name="flow" value="{{ data['flow'] }}">
+        <input type="hidden" name="age" value="{{ data['age'] }}">
+
+      <!-- Blood Count & Anemia -->
+      <fieldset>
+        <legend>Blood Count & Anemia</legend>
+        <label>Hemoglobin (g/dL) <span class="note">(Normal: 12–15.5)</span>
+          <input type="number" step="0.1" name="hemoglobin">
+        </label>
+        <label>Ferritin (ng/mL) <span class="note">(Normal: 15–150)</span>
+          <input type="number" step="0.1" name="ferritin">
+        </label>
+        <label>Serum Iron (μg/dL) <span class="note">(Normal: 60–170)</span>
+          <input type="number" step="0.1" name="serum_iron">
+        </label>
+        <label>Vitamin B12 (pg/mL) <span class="note">(Normal: 200–900)</span>
+          <input type="number" step="0.1" name="vitamin_b12">
+        </label>
+      </fieldset>
+
+      <!-- Thyroid Function -->
+      <fieldset>
+        <legend>Thyroid Function</legend>
+        <label>TSH (mIU/L) <span class="note">(Normal: 0.4–4.0)</span>
+          <input type="number" step="0.1" name="tsh">
+        </label>
+        <label>T3 (ng/dL) <span class="note">(Normal: 80–200)</span>
+          <input type="number" step="0.1" name="t3">
+        </label>
+        <label>T4 (μg/dL) <span class="note">(Normal: 5.0–12.0)</span>
+          <input type="number" step="0.1" name="t4">
+        </label>
+      </fieldset>
+
+      <!-- Reproductive Hormones -->
+      <fieldset>
+        <legend>Reproductive Hormones</legend>
+        <label>Testosterone (ng/dL) <span class="note">(Normal: 15–70)</span>
+          <input type="number" step="0.1" name="testosterone">
+        </label>
+        <label>LH (mIU/mL) <span class="note">(Normal: 5–25)</span>
+          <input type="number" step="0.1" name="lh">
+        </label>
+        <label>FSH (mIU/mL) <span class="note">(Normal: 3–20)</span>
+          <input type="number" step="0.1" name="fsh">
+        </label>
+        <label>Prolactin (ng/mL) <span class="note">(Normal: 4–23)</span>
+          <input type="number" step="0.1" name="prolactin">
+        </label>
+      </fieldset>
+
+      <!-- Metabolic Health -->
+      <fieldset>
+        <legend>Metabolic Health</legend>
+        <label>Fasting Glucose (mg/dL) <span class="note">(Normal: 70–100)</span>
+          <input type="number" step="0.1" name="fasting_glucose">
+        </label>
+        <label>HbA1c (%) <span class="note">(Normal: &lt;5.7)</span>
+          <input type="number" step="0.1" name="hba1c">
+        </label>
+        <label>Vitamin D (ng/mL) <span class="note">(Normal: 30–100)</span>
+          <input type="number" step="0.1" name="vitamin_d">
+        </label>
+        <label>Total Cholesterol (mg/dL) <span class="note">(Normal: &lt;200)</span>
+          <input type="number" step="0.1" name="total_cholesterol">
+        </label>
+      </fieldset>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-top: 10px;">
+        <a href="javascript:history.back()" style="
+          background: transparent;
+          color: #7e0bc1;
+          border: 2px solid #7e0bc1;
+          padding: 12px 28px;
+          border-radius: 30px;
+          font-size: 16px;
+          cursor: pointer;
+          font-weight: 600;
+          transition: 0.3s ease;
+          text-decoration: none;
+          display: inline-block;
+        " onmouseover="this.style.background='#7e0bc1';this.style.color='white';" onmouseout="this.style.background='transparent';this.style.color='#7e0bc1';">← Back</a>
+        <button type="submit">Next ➜ Health & Fitness</button>
+      </div>
+    </form>
+
+    <footer>Made with 💖 for Women's Health Awareness</footer>
+  </div>
+
+</body>
+</html>

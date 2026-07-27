@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health & Fitness Habits</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        body {
+            font-family: "Poppins", sans-serif;
+            background: linear-gradient(-45deg, #caf4ff, #f9f8f8, #f4cef4, #c8eafb);
+            background-size: 400% 400%;
+            animation: gradientFlow 12s ease infinite;
+            margin: 0;
+            padding: 0;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 60px auto;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(255, 182, 193, 0.3);
+            padding: 40px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .container:hover {
+            transform: translateY(-3px);
+        }
+
+        h2 {
+            color: #7e0bc1;
+            margin-bottom: 8px;
+            font-size: 26px;
+        }
+
+        p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: 600;
+            color: #333;
+            text-align: left;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1.5px solid  #7e0bc1;
+            margin-top: 8px;
+            font-size: 15px;
+            transition: 0.3s ease;
+            background: #fff8fb;
+        }
+
+        select:focus, input:focus {
+            border-color:  #7e0bc1;
+            box-shadow: 0 0 5px rgba(231, 84, 128, 0.4);
+            outline: none;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 35px;
+        }
+
+        button {
+      background: linear-gradient(90deg,#7e0bc1, #ba28f4);
+      color: white;
+      border: none;
+      padding: 14px 35px;
+      border-radius: 30px;
+      font-size: 17px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s ease;
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+        button:hover {
+      background: linear-gradient(to right, #886cf8, #fce1f0);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(151, 13, 238, 0.3);
+    }
+
+        .progress {
+            text-align: center;
+            color: #888;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        footer {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-top: 30px;
+        }
+
+        footer span {
+            color: #e75480;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2> Health & Fitness Habits</h2>
+        <p>Tell us a bit about your lifestyle and daily habits to personalize your health insights.</p>
+
+        {% if error %}
+            <p class="error">{{ error }}</p>
+        {% endif %}
+
+        <form action="{{ url_for('predict') }}" method="POST">
+            <!-- Preserve previous selections -->
+            {% for key, values in request.form.lists() %}
+                {% for v in values %}
+                    <input type="hidden" name="{{ key }}" value="{{ v }}">
+                {% endfor %}
+            {% endfor %}
+
+            <input type="hidden" name="bmi" value="{{ data['bmi'] }}">
+            <input type="hidden" name="cycle" value="{{ data['cycle'] }}">
+            <input type="hidden" name="flow" value="{{ data['flow'] }}">
+            <input type="hidden" name="age" value="{{ data['age'] }}">
+
+            <!-- Exercise Frequency -->
+            <label for="exercise_frequency"> Exercise Frequency</label>
+            <select name="exercise_frequency" id="exercise_frequency" required>
+                <option value="" disabled {% if not data or not data.get('exercise_frequency') %}selected{% endif %}>Select one</option>
+                <option value="Daily" {% if data and data.get('exercise_frequency') == 'Daily' %}selected{% endif %}>Daily</option>
+                <option value="3-4 times per week" {% if data and data.get('exercise_frequency') == '3-4 times per week' %}selected{% endif %}>3–4 times per week</option>
+                <option value="1-2 times per week" {% if data and data.get('exercise_frequency') == '1-2 times per week' %}selected{% endif %}>1–2 times per week</option>
+                <option value="Rarely" {% if data and data.get('exercise_frequency') == 'Rarely' %}selected{% endif %}>Rarely</option>
+            </select>
+
+            <!-- Diet Quality -->
+            <label for="diet_quality"> Diet Quality</label>
+            <select name="diet_quality" id="diet_quality" required>
+                <option value="" disabled {% if not data or not data.get('diet_quality') %}selected{% endif %}>Select one</option>
+                <option value="Excellent" {% if data and data.get('diet_quality') == 'Excellent' %}selected{% endif %}>Excellent (balanced, nutritious)</option>
+                <option value="Good" {% if data and data.get('diet_quality') == 'Good' %}selected{% endif %}>Good (mostly healthy)</option>
+                <option value="Fair" {% if data and data.get('diet_quality') == 'Fair' %}selected{% endif %}>Fair (some unhealthy choices)</option>
+                <option value="Poor" {% if data and data.get('diet_quality') == 'Poor' %}selected{% endif %}>Poor (mostly processed foods)</option>
+            </select>
+
+            <!-- Stress Level -->
+            <label for="stress_level"> Stress Level</label>
+            <select name="stress_level" id="stress_level" required>
+                <option value="" disabled {% if not data or not data.get('stress_level') %}selected{% endif %}>Select one</option>
+                <option value="Low" {% if data and data.get('stress_level') == 'Low' %}selected{% endif %}>Low</option>
+                <option value="Moderate" {% if data and data.get('stress_level') == 'Moderate' %}selected{% endif %}>Moderate</option>
+                <option value="High" {% if data and data.get('stress_level') == 'High' %}selected{% endif %}>High</option>
+            </select>
+
+            <!-- Sleep Hours -->
+            <label for="sleep_hours"> Average Sleep Hours per Day</label>
+            <input type="number" name="sleep_hours" id="sleep_hours" min="0" max="24" step="0.5"
+                   placeholder="e.g., 7.5" required
+                   value="{{ data.get('sleep_hours', '') if data else '' }}">
+
+            <!-- Water Intake -->
+            <label for="water_intake"> Daily Water Intake (liters)</label>
+            <input type="number" name="water_intake" id="water_intake" min="0" max="10" step="0.1"
+                   placeholder="e.g., 2.5" required
+                   value="{{ data.get('water_intake', '') if data else '' }}">
+
+            <div class="btn-container" style="display: flex; justify-content: space-between; align-items: center; gap: 15px;">
+                <a href="javascript:history.back()" style="
+                  background: transparent;
+                  color: #7e0bc1;
+                  border: 2px solid #7e0bc1;
+                  padding: 12px 28px;
+                  border-radius: 30px;
+                  font-size: 16px;
+                  cursor: pointer;
+                  font-weight: 600;
+                  transition: 0.3s ease;
+                  text-decoration: none;
+                  display: inline-block;
+                " onmouseover="this.style.background='#7e0bc1';this.style.color='white';" onmouseout="this.style.background='transparent';this.style.color='#7e0bc1';">← Back</a>
+                <button type="submit"> View My Health Insights</button>
+            </div>
+
+            <div class="progress">Step 5 of 5 ✅</div>
+        </form>
+
+        <footer>Made with <span>💖</span> for Women’s Health Awareness</footer>
+    </div>
+</body>
+</html>

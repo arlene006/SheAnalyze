@@ -1,0 +1,44 @@
+# Virtual Environments
+venv/
+venv_new/
+env/
+ENV/
+.venv
+
+# Excluded Framework Folders (React & Node setup)
+client/
+server/
+node_modules/
+package.json
+package-lock.json
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+
+# Databases & Instances
+instance/*.db
+*.sqlite3
+
+# Environment & Credentials
+.env
+.env.local
+*.secret
+
+# IDE & Editor Files
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Temporary & Output Log Files
+*.log
+utf8_output.txt
+utf8_plot_output.txt
+output.txt
+plot_output.txt
+patch_app.py

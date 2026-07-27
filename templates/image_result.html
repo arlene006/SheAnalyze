@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analysis Result — SheAnalyze</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --primary: #7a00cc;
+      --primary-light: #a14ddb;
+      --accent-pink: #f18ec9;
+      --bg-light: #f8f1ff;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #f8f1ff 0%, #ede4f7 50%, #fce4ec 100%);
+      min-height: 100vh;
+    }
+
+    .navbar-custom {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 16px rgba(122,0,204,0.08);
+      padding: 12px 0;
+    }
+    .navbar-custom .navbar-brand {
+      font-weight: 800;
+      font-size: 1.6rem;
+      color: var(--primary);
+    }
+    .navbar-custom .nav-link {
+      font-weight: 500;
+      color: #555;
+      transition: color 0.3s;
+    }
+    .navbar-custom .nav-link:hover { color: var(--primary); }
+
+    .result-container {
+      max-width: 860px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ---- Result Card ---- */
+    .result-card {
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px rgba(122,0,204,0.12);
+      padding: 40px 36px;
+      border: 1px solid rgba(122,0,204,0.06);
+      animation: fadeUp 0.5s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-card h2 {
+      font-weight: 700;
+      font-size: 1.6rem;
+      margin-bottom: 24px;
+      color: #333;
+    }
+
+    /* ---- Images Row ---- */
+    .images-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+    .images-row.single { grid-template-columns: 1fr; max-width: 420px; margin-left: auto; margin-right: auto; }
+
+    .image-box {
+      text-align: center;
+    }
+    .image-box img {
+      max-width: 100%;
+      max-height: 320px;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      object-fit: contain;
+      background: #fafafa;
+    }
+    .image-box .label {
+      font-size: 0.82rem;
+      color: #999;
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    /* ---- PCOS Classification Result ---- */
+    .classification-result {
+      text-align: center;
+      padding: 28px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+    }
+    .classification-result.normal {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1px solid rgba(16,185,129,0.2);
+    }
+    .classification-result.pcos {
+      background: linear-gradient(135deg, #fef2f2, #fee2e2);
+      border: 1px solid rgba(239,68,68,0.2);
+    }
+
+    .classification-result .pred-label {
+      font-size: 2rem;
+      font-weight: 800;
+    }
+    .classification-result.normal .pred-label { color: var(--green); }
+    .classification-result.pcos .pred-label   { color: var(--red); }
+
+    .confidence-bar-wrap {
+      max-width: 320px;
+      margin: 16px auto 0;
+    }
+    .confidence-bar-bg {
+      height: 10px;
+      background: rgba(0,0,0,0.08);
+      border-radius: 5px;
+      overflow: hidden;
+    }
+    .confidence-bar {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 1s ease;
+    }
+    .confidence-bar.high   { background: var(--green); }
+    .confidence-bar.medium { background: var(--amber); }
+    .confidence-bar.low    { background: var(--red); }
+
+    .confidence-text {
+      font-size: 0.9rem;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    /* ---- Thyroid Detections Table ---- */
+    .det-summary {
+      text-align: center;
+      padding: 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 1px solid rgba(59,130,246,0.15);
+      margin-bottom: 20px;
+    }
+    .det-summary .count {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #3b82f6;
+    }
+    .det-summary .count-label {
+      font-size: 0.92rem;
+      color: #555;
+    }
+    .det-summary.none {
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+    }
+    .det-summary.none .count { color: var(--green); }
+
+    .det-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    .det-table th {
+      background: var(--bg-light);
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #555;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    .det-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 0.9rem;
+      color: #444;
+    }
+    .det-table tr:last-child td { border-bottom: none; }
+
+    .conf-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.82rem;
+    }
+    .conf-badge.high   { background: #d1fae5; color: #059669; }
+    .conf-badge.medium { background: #fef3c7; color: #d97706; }
+    .conf-badge.low    { background: #fee2e2; color: #dc2626; }
+
+    /* ---- Cross-Validation Warning ---- */
+    .cross-warning {
+      background: linear-gradient(135deg, #eff6ff, #e8e0f7);
+      border: 1.5px solid rgba(122, 0, 204, 0.25);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin: 20px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      animation: fadeUp 0.5s ease 0.3s both;
+    }
+    .cross-warning .cw-icon {
+      font-size: 28px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .cross-warning .cw-text {
+      font-size: 0.92rem;
+      color: #4a148c;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+    .cross-warning .cw-text strong {
+      color: #7a00cc;
+    }
+
+    /* ---- Error ---- */
+    .error-card {
+      text-align: center;
+      padding: 40px;
+    }
+    .error-card .error-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+    .error-card p {
+      font-size: 1.05rem;
+      color: #444;
+    }
+
+    /* ---- Buttons ---- */
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: all 0.3s;
+      margin-top: 24px;
+    }
+    .btn-back:hover {
+      transform: scale(1.04);
+      box-shadow: 0 6px 20px rgba(122,0,204,0.3);
+      color: #fff;
+    }
+
+    /* ---- Recommendations Section ---- */
+    .recs-card {
+      margin-top: 30px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid rgba(122, 0, 204, 0.1);
+      box-shadow: 0 4px 15px rgba(122, 0, 204, 0.05);
+      padding: 24px;
+      text-align: left;
+      animation: fadeUp 0.6s ease-in-out;
+    }
+    .recs-header {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #4a148c;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 2px solid #f3e5f5;
+      padding-bottom: 8px;
+    }
+    .recs-summary {
+      font-size: 0.95rem;
+      color: #555;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .recs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 768px) {
+      .recs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .rec-box {
+      background: #faf7ff;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid rgba(122, 0, 204, 0.05);
+    }
+    .rec-box.avoid {
+      background: #fff8f8;
+      border-color: rgba(220, 38, 38, 0.05);
+    }
+    .rec-box h4 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #7a00cc;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rec-box.avoid h4 {
+      color: #dc2626;
+    }
+    .rec-box ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .rec-box li {
+      font-size: 0.88rem;
+      color: #444;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+    .rec-box li:last-child {
+      margin-bottom: 0;
+    }
+
+    footer {
+      background: rgba(255,255,255,0.7);
+      text-align: center;
+      padding: 20px;
+      font-size: 0.9rem;
+      color: #888;
+    }
+
+    @media (max-width: 600px) {
+      .images-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/">SheAnalyze</a>
+      <div class="navbar-nav ms-auto gap-2">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/start-assessment">Assessment</a>
+        <a class="nav-link" href="/image-analysis">Image Analysis</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="result-container">
+    <div class="result-card">
+
+      {% if error %}
+      <!-- ============ ERROR ============ -->
+      <div class="error-card">
+        {% if not_ultrasound %}
+        <div class="error-icon">🚫</div>
+        <h2 style="color: var(--primary);">Not a Medical Ultrasound</h2>
+        <p>{{ error }}</p>
+        <div style="background: linear-gradient(135deg, #f8f1ff, #fce4ec); border-radius: 14px; padding: 20px 24px; margin: 20px auto; max-width: 500px; text-align: left;">
+          <p style="font-weight: 600; color: #4a148c; margin-bottom: 10px; font-size: 0.95rem;">✅ What to upload:</p>
+          <ul style="color: #555; font-size: 0.88rem; line-height: 1.8; padding-left: 20px; margin: 0;">
+            <li><strong>PCOS Analysis:</strong> Ovarian/pelvic ultrasound images</li>
+            <li><strong>Thyroid Analysis:</strong> Thyroid gland ultrasound scans</li>
+          </ul>
+          <p style="color: #888; font-size: 0.82rem; margin-top: 12px; margin-bottom: 0;">
+            💡 Ultrasound images are typically grayscale with dark backgrounds and bright tissue areas.
+          </p>
+        </div>
+        {% else %}
+        <div class="error-icon">⚠️</div>
+        <h2>Analysis Error</h2>
+        <p>{{ error }}</p>
+        {% endif %}
+        <a href="/image-analysis" class="btn-back">← Try Again</a>
+      </div>
+
+      {% elif model_type == 'pcos' %}
+      <!-- ============ PCOS RESULT ============ -->
+      <h2>🔬 PCOS Ultrasound Analysis</h2>
+
+      <div class="images-row single">
+        <div class="image-box">
+          <img src="data:image/png;base64,{{ original_image }}" alt="Uploaded ultrasound" />
+          <p class="label">Uploaded Image</p>
+        </div>
+      </div>
+
+      <div class="classification-result {{ 'normal' if prediction == 'NORMAL' else 'pcos' }}">
+        <p style="font-size:0.9rem; color:#888; margin-bottom:4px;">Classification Result</p>
+        <p class="pred-label">
+          {% if prediction == 'NORMAL' %}
+            ✅ {{ prediction }}
+          {% else %}
+            ⚠️ {{ prediction }}
+          {% endif %}
+        </p>
+
+        <div class="confidence-bar-wrap">
+          <div class="confidence-bar-bg">
+            <div class="confidence-bar {{ 'high' if confidence >= 80 else ('medium' if confidence >= 50 else 'low') }}"
+                 style="width: {{ confidence }}%"></div>
+          </div>
+          <p class="confidence-text">Confidence: <strong>{{ confidence }}%</strong></p>
+        </div>
+      </div>
+
+      {% if cross_warning %}
+      <div class="cross-warning">
+        <span class="cw-icon">🔄</span>
+        <p class="cw-text">{{ cross_warning }}</p>
+      </div>
+      {% endif %}
+
+      {% if recommendations %}
+      <div class="recs-card">
+        <div class="recs-header">
+          📋 Personalized Recommendation Engine & Lifestyle Plan
+        </div>
+        <p class="recs-summary">{{ recommendations.summary }}</p>
+        
+        <div class="recs-grid">
+          {% if recommendations.diet %}
+          <div class="rec-box">
+            <h4>🥗 Dietary Modifications</h4>
+            {% for diet_sec in recommendations.diet %}
+              <p style="font-weight: 600; color: #4a148c; margin-top: 10px; margin-bottom: 6px; font-size: 0.9rem;">
+                {{ diet_sec.title }}
+              </p>
+              <ul>
+                {% for item in diet_sec['items'] %}
+                  <li>{{ item }}</li>
+                {% endfor %}
+              </ul>
+            {% endfor %}
+          </div>
+          {% endif %}
+          
+          {% if recommendations.exercise %}
+          <div class="rec-box">
+            <h4>🏃‍♀️ Exercise & Activity Plan</h4>
+            <ul>
+              {% for item in recommendations.exercise %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+          
+          {% if recommendations.avoid %}
+          <div class="rec-box avoid">
+            <h4>🚫 Things to Avoid (Risk Factors)</h4>
+            <ul>
+              {% for item in recommendations.avoid %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+          
+          {% if recommendations.medical %}
+          <div class="rec-box">
+            <h4>🏥 Suggested Next Steps</h4>
+            <ul>
+              {% for item in recommendations.medical %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="background: #fffbeb; border-radius:12px; padding:16px 20px; border: 1px solid rgba(245,158,11,0.2); margin-top:16px;">
+        <p style="margin:0; font-size:0.9rem; color:#92400e;">
+          <strong>⚠️ Disclaimer:</strong> This AI prediction is for informational purposes only and does not constitute medical advice.
+          Please consult a qualified healthcare professional for proper diagnosis.
+        </p>
+      </div>
+
+      <div style="text-align:center; display: flex; justify-content: center; gap: 16px;">
+        <a href="/image-analysis" class="btn-back">← Upload Another Image</a>
+        {% if report_id %}
+        <a href="/dashboard/image-report/{{ report_id }}/pdf" class="btn-back" style="background: linear-gradient(135deg, #10b981, #059669);">📥 Download Report</a>
+        {% endif %}
+      </div>
+
+      {% elif model_type == 'thyroid' %}
+      <!-- ============ THYROID RESULT ============ -->
+      <h2>🦋 Thyroid Nodule Detection</h2>
+
+      <div class="images-row">
+        <div class="image-box">
+          <img src="data:image/png;base64,{{ original_image }}" alt="Original" />
+          <p class="label">Original Image</p>
+        </div>
+        <div class="image-box">
+          <img src="data:image/png;base64,{{ result_image }}" alt="Detection result" />
+          <p class="label">Detection Result</p>
+        </div>
+      </div>
+
+      <div class="det-summary {{ 'none' if detection_count == 0 else '' }}">
+        <p class="count">{{ detection_count }}</p>
+        <p class="count-label">
+          {% if detection_count == 0 %}
+            No nodules detected ✅
+          {% elif detection_count == 1 %}
+            Nodule Detected
+          {% else %}
+            Nodules Detected
+          {% endif %}
+        </p>
+      </div>
+
+      {% if detections %}
+      <table class="det-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Class</th>
+            <th>Confidence</th>
+            <th>Region (x1, y1, x2, y2)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for d in detections %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ d.class }}</td>
+            <td>
+              <span class="conf-badge {{ 'high' if d.confidence >= 75 else ('medium' if d.confidence >= 50 else 'low') }}">
+                {{ d.confidence }}%
+              </span>
+            </td>
+            <td style="font-family: monospace; font-size:0.82rem;">
+              {{ d.bbox[0] }}, {{ d.bbox[1] }}, {{ d.bbox[2] }}, {{ d.bbox[3] }}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+
+      {% if cross_warning %}
+      <div class="cross-warning">
+        <span class="cw-icon">🔄</span>
+        <p class="cw-text">{{ cross_warning }}</p>
+      </div>
+      {% endif %}
+
+      {% if recommendations %}
+      <div class="recs-card">
+        <div class="recs-header">
+          📋 Personalized Recommendation Engine & Lifestyle Plan
+        </div>
+        <p class="recs-summary">{{ recommendations.summary }}</p>
+        
+        <div class="recs-grid">
+          {% if recommendations.diet %}
+          <div class="rec-box">
+            <h4>🥗 Dietary Modifications</h4>
+            {% for diet_sec in recommendations.diet %}
+              <p style="font-weight: 600; color: #4a148c; margin-top: 10px; margin-bottom: 6px; font-size: 0.9rem;">
+                {{ diet_sec.title }}
+              </p>
+              <ul>
+                {% for item in diet_sec['items'] %}
+                  <li>{{ item }}</li>
+                {% endfor %}
+              </ul>
+            {% endfor %}
+          </div>
+          {% endif %}
+          
+          {% if recommendations.exercise %}
+          <div class="rec-box">
+            <h4>🏃‍♀️ Exercise & Activity Plan</h4>
+            <ul>
+              {% for item in recommendations.exercise %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+          
+          {% if recommendations.avoid %}
+          <div class="rec-box avoid">
+            <h4>🚫 Things to Avoid (Risk Factors)</h4>
+            <ul>
+              {% for item in recommendations.avoid %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+          
+          {% if recommendations.medical %}
+          <div class="rec-box">
+            <h4>🏥 Suggested Next Steps</h4>
+            <ul>
+              {% for item in recommendations.medical %}
+                <li>{{ item }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="background: #fffbeb; border-radius:12px; padding:16px 20px; border: 1px solid rgba(245,158,11,0.2); margin-top:20px;">
+        <p style="margin:0; font-size:0.9rem; color:#92400e;">
+          <strong>⚠️ Disclaimer:</strong> This AI detection is for informational purposes only and does not constitute medical advice.
+          Please consult a qualified healthcare professional for proper evaluation.
+        </p>
+      </div>
+
+      <div style="text-align:center; display: flex; justify-content: center; gap: 16px;">
+        <a href="/image-analysis" class="btn-back">← Upload Another Image</a>
+        {% if report_id %}
+        <a href="/dashboard/image-report/{{ report_id }}/pdf" class="btn-back" style="background: linear-gradient(135deg, #10b981, #059669);">📥 Download Report</a>
+        {% endif %}
+      </div>
+
+      {% endif %}
+    </div>
+  </div>
+
+  <footer>
+    <p>Made with 💜 for Women's Health | © 2025 All Rights Reserved</p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Personalized Health Report</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: linear-gradient(to right, #e0d8ff, #fce1f0);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #7a00cc;
+      font-size: 32px;
+      margin-bottom: 30px;
+    }
+
+    /* Grid layout: 2 cards per row */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 25px;
+    }
+
+    @media (max-width: 768px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .condition-card {
+      background: #ffffff;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+      text-align: left;
+      transition: 0.3s;
+      border-top: 5px solid #cba5f3;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    .condition-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .condition-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #7a00cc;
+    }
+
+    .risk-score {
+      font-size: 16px;
+      margin-top: 8px;
+      color: #444;
+    }
+
+    .low { color: green; font-weight: bold; }
+    .moderate { color: orange; font-weight: bold; }
+    .high { color: red; font-weight: bold; }
+
+    /* Animated progress bar */
+    .progress-container {
+      background-color: #eee;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 10px;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 10px;
+      border-radius: 10px;
+      transition: width 1.5s ease-in-out;
+    }
+
+    .progress-bar.low { background-color: #22c55e; }       /* Green */
+    .progress-bar.moderate { background-color: #f59e0b; }  /* Orange */
+    .progress-bar.high { background-color: #ef4444; }      /* Red */
+
+    .factors, .recommendations {
+      margin-top: 10px;
+    }
+
+    .recommendations ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .recommendations li {
+      background: #f8f1ff;
+      padding: 8px;
+      margin: 6px 0;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+
+    .download-section {
+      text-align: center;
+      margin-top: 40px;
+    }
+
+    .download-btn {
+      background: #7a00cc;
+      color: white;
+      border: none;
+      padding: 14px 26px;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .download-btn:hover {
+      background: #5d0099;
+      transform: scale(1.05);
+    }
+
+    /* Disclaimer Box */
+    .disclaimer {
+      background: #fff8ff;
+      border: 2px solid #d9b3ff;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 50px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+      text-align: center;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+
+    .disclaimer h5 {
+      color: #7a00cc;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .disclaimer p {
+      color: #555;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+
+    .footer-btns {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .footer-btns a {
+      display: inline-block;
+      padding: 10px 18px;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: 0.3s;
+    }
+
+    .footer-btns a:first-child {
+      background-color: #7a00cc;
+      color: #fff;
+    }
+
+    .footer-btns a:first-child:hover {
+      background-color: #5b0099;
+      transform: scale(1.05);
+    }
+
+    .footer-btns a:last-child {
+      background-color: #f472b6;
+      color: #fff;
+    }
+
+    .footer-btns a:last-child:hover {
+      background-color: #e11d48;
+      transform: scale(1.05);
+    }
+
+    .footer-note {
+      margin-top: 40px;
+      color: #666;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1> Personalized Women's Health Report </h1>
+
+    <div class="card-grid">
+      {% for name, result in results.items() %}
+        <div class="condition-card">
+          <div class="condition-title">{{ name }}</div>
+          <p class="risk-score">
+            Risk Score: <b>{{ result.score }}%</b> —
+            <span class="{% if result.level == 'Low' %}low{% elif result.level == 'Moderate' %}moderate{% else %}high{% endif %}">
+              {{ result.level }}
+            </span>
+          </p>
+
+          <!-- Animated progress bar -->
+          <div class="progress-container">
+            <div class="progress-bar {% if result.level == 'Low' %}low{% elif result.level == 'Moderate' %}moderate{% else %}high{% endif %}"
+                 style="width: 0%" data-score="{{ result.score }}"></div>
+          </div>
+
+          <div class="factors">
+            <strong>Key Factors:</strong>
+            <p>{{ result.factors_sentence }}</p>
+          </div>
+
+          {% if result.recommendations and result.recommendations|length > 0 %}
+          <div class="mt-4" style="background:#f8f9fa; border-left:4px solid var(--primary); padding:15px; border-radius:8px;">
+            <strong style="color:var(--primary); font-size:1.1rem; display:block; margin-bottom:10px;">
+               📋 Personalized Action Plan
+            </strong>
+            <ul style="padding-left:20px; color:#444; margin-bottom:0;">
+              {% for rec in result.recommendations %}
+                <li style="margin-bottom:8px; line-height:1.4;">{{ rec }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="download-section">
+      <button class="download-btn" onclick="downloadReport()">⬇️ Download PDF Report</button>
+    </div>
+
+    <div class="disclaimer">
+      <h5><strong>Important Disclaimer</strong></h5>
+      <p>This tool is for educational purposes only and should not replace medical diagnosis.</p>
+      <p>Always consult a qualified healthcare provider for any health concerns.</p>
+
+      <div class="footer-btns">
+        <a href="{{ url_for('home') }}">🔁 Take Assessment Again</a>
+        <a href="https://www.practo.com/" target="_blank">👩‍⚕️ Consult a Doctor</a>
+      </div>
+    </div>
+
+    <p class="footer-note">Made with 💜 for Women’s Health Awareness</p>
+  </div>
+
+  <script>
+    // Animate progress bars
+    window.addEventListener("load", () => {
+      document.querySelectorAll(".progress-bar").forEach(bar => {
+        const width = bar.getAttribute("data-score");
+        bar.style.width = width + "%";
+      });
+    });
+
+    // Download PDF
+    async function downloadReport() {
+      const conditions = [];
+      document.querySelectorAll('.condition-card').forEach(card => {
+        const name = card.querySelector('.condition-title').textContent.trim();
+        const risk = parseFloat(card.querySelector('.risk-score b').textContent.replace('%', ''));
+        const status = card.querySelector('.risk-score span').textContent.trim();
+        const factors = card.querySelector('.factors p').textContent.split(',').map(s => s.trim());
+        const recommendations = Array.from(card.querySelectorAll('.recommendations li')).map(li => li.textContent);
+        conditions.push({ name, risk, status, factors, recommendations });
+      });
+
+      const response = await fetch("/download_report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conditions })
+      });
+
+      const blob = await response.blob();
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "Health_Report.pdf";
+      link.click();
+    }
+  </script>
+
+</body>
+</html>

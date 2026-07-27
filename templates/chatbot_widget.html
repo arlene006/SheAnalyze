@@ -1,0 +1,306 @@
+<!-- Chatbot Floating Widget -->
+<div id="chatbot-container">
+  <!-- Chat toggle button -->
+  <button id="chatbot-toggle" aria-label="Open Chat">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" class="bi bi-chat-dots-fill" viewBox="0 0 16 16">
+      <path d="M16 8c0 3.866-3.582 7-8 7a9 9 0 0 1-2.347-.306c-2.013 3.789-5.281 3.92-5.35.392A8 8 0 0 1 0 8c0-3.866 3.582-7 8-7s8 3.134 8 7M5 8a1 1 0 1 0-2 0 1 1 0 0 0 2 0m4 0a1 1 0 1 0-2 0 1 1 0 0 0 2 0m3 1a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
+    </svg>
+  </button>
+
+  <!-- Chat Window -->
+  <div id="chatbot-window" class="hidden">
+    <div id="chatbot-header">
+      <span>AI Health Assistant</span>
+      <button id="chatbot-close" aria-label="Close Chat">&times;</button>
+    </div>
+    
+    <div id="chatbot-messages">
+      <div class="chat-msg bot-msg">
+        Hello! I'm your SheAnalyze AI Health Assistant. How can I help you today? You can ask me about symptoms or how to use the platform.
+      </div>
+    </div>
+    
+    <div id="chatbot-input-area">
+      <input type="text" id="chatbot-input" placeholder="Type your symptoms or question..." autocomplete="off">
+      <button id="chatbot-send">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-send-fill" viewBox="0 0 16 16">
+          <path d="M15.964.686a.5.5 0 0 0-.65-.65L.767 5.855H.766l-.452.18a.5.5 0 0 0-.082.887l.41.26.001.002 4.995 3.178 3.178 4.995.002.002.26.41a.5.5 0 0 0 .886-.083zm-1.833 1.89L6.637 10.07l-.215-.338a.5.5 0 0 0-.154-.154l-.338-.215 7.494-7.494 1.178-.471z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Chatbot Styles */
+  #chatbot-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 9999;
+    font-family: "Poppins", sans-serif;
+  }
+
+  #chatbot-toggle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #7a00cc, #f18ec9);
+    color: white;
+    border: none;
+    box-shadow: 0 4px 15px rgba(122,0,204,0.4);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+  }
+
+  #chatbot-toggle:hover {
+    transform: scale(1.1);
+  }
+
+  #chatbot-window {
+    position: absolute;
+    bottom: 80px;
+    right: 0;
+    width: 350px;
+    height: 500px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    border: 1px solid rgba(122,0,204,0.1);
+  }
+
+  #chatbot-window.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(20px);
+  }
+
+  #chatbot-header {
+    background: linear-gradient(135deg, #7a00cc, #a14ddb);
+    color: white;
+    padding: 15px 20px;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+  }
+
+  #chatbot-close {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  #chatbot-messages {
+    flex-grow: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #faf7ff;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .chat-msg {
+    max-width: 85%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .chat-msg p {
+    margin-bottom: 8px;
+  }
+
+  .chat-msg p:last-child {
+    margin-bottom: 0;
+  }
+  
+  .chat-msg a {
+    color: #7a00cc;
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .bot-msg {
+    background: white;
+    color: #333;
+    align-self: flex-start;
+    border-bottom-left-radius: 4px;
+    border: 1px solid rgba(122,0,204,0.1);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+  }
+
+  .user-msg {
+    background: #7a00cc;
+    color: white;
+    align-self: flex-end;
+    border-bottom-right-radius: 4px;
+  }
+
+  .bot-typing {
+    background: transparent;
+    color: #888;
+    font-style: italic;
+    font-size: 0.85rem;
+    border: none;
+    box-shadow: none;
+    padding: 5px 14px;
+  }
+
+  #chatbot-input-area {
+    display: flex;
+    padding: 12px;
+    background: white;
+    border-top: 1px solid #eee;
+  }
+
+  #chatbot-input {
+    flex-grow: 1;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    padding: 8px 15px;
+    outline: none;
+    font-size: 0.9rem;
+    font-family: inherit;
+  }
+
+  #chatbot-input:focus {
+    border-color: #a14ddb;
+  }
+
+  #chatbot-send {
+    background: #7a00cc;
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    margin-left: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+  }
+
+  #chatbot-send:hover {
+    background: #5c00a3;
+  }
+  
+  @media (max-width: 480px) {
+    #chatbot-window {
+      position: fixed;
+      bottom: 0;
+      right: 0;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+    }
+    #chatbot-header {
+      border-radius: 0;
+    }
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const toggleBtn = document.getElementById("chatbot-toggle");
+    const closeBtn = document.getElementById("chatbot-close");
+    const chatWindow = document.getElementById("chatbot-window");
+    const sendBtn = document.getElementById("chatbot-send");
+    const chatInput = document.getElementById("chatbot-input");
+    const messagesContainer = document.getElementById("chatbot-messages");
+
+    toggleBtn.addEventListener("click", () => {
+      chatWindow.classList.toggle("hidden");
+      if(!chatWindow.classList.contains("hidden")) {
+        chatInput.focus();
+      }
+    });
+
+    closeBtn.addEventListener("click", () => {
+      chatWindow.classList.add("hidden");
+    });
+
+    function appendMessage(sender, content, isHtml = false) {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = `chat-msg ${sender}-msg`;
+      if (isHtml) {
+        msgDiv.innerHTML = content;
+      } else {
+        msgDiv.textContent = content;
+      }
+      messagesContainer.appendChild(msgDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function showTypingIndicator() {
+      const typingDiv = document.createElement("div");
+      typingDiv.className = "chat-msg bot-msg bot-typing";
+      typingDiv.id = "typing-indicator";
+      typingDiv.textContent = "AI is thinking...";
+      messagesContainer.appendChild(typingDiv);
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const typingDiv = document.getElementById("typing-indicator");
+      if (typingDiv) {
+        typingDiv.remove();
+      }
+    }
+
+    async function sendMessage() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+
+      appendMessage("user", text);
+      chatInput.value = "";
+      
+      showTypingIndicator();
+
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ message: text })
+        });
+
+        const data = await response.json();
+        removeTypingIndicator();
+
+        if (response.ok) {
+          appendMessage("bot", data.html_response, true);
+        } else {
+          appendMessage("bot", "Oops, something went wrong on the server. Please try again later.");
+        }
+      } catch (err) {
+        removeTypingIndicator();
+        appendMessage("bot", "Network error. Please check your connection and try again.");
+      }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    chatInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        sendMessage();
+      }
+    });
+  });
+</script>

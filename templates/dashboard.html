@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — SheAnalyze</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  
+  <style>
+    :root {
+      --primary: #7a00cc;
+      --primary-light: #a14ddb;
+      --accent-pink: #f18ec9;
+      --bg-light: #f8f1ff;
+      --glass-bg: rgba(255,255,255,0.72);
+      --glass-border: rgba(122,0,204,0.10);
+      /* Chart colours */
+      --chart-pcos: #9333ea;
+      --chart-thyroid: #0d9488;
+      --chart-infertility: #e11d48;
+      --chart-menopause: #d97706;
+    }
+
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #f8f1ff 0%, #ede4f7 50%, #fce4ec 100%);
+      min-height: 100vh;
+    }
+
+    .navbar-custom {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 16px rgba(122,0,204,0.08);
+      padding: 12px 0;
+    }
+    
+    .navbar-custom .navbar-brand {
+      font-weight: 800;
+      font-size: 1.6rem;
+      color: var(--primary);
+    }
+    
+    .navbar-custom .nav-link {
+      font-weight: 500;
+      color: #555;
+      transition: color 0.3s;
+    }
+    
+    .navbar-custom .nav-link:hover,
+    .navbar-custom .nav-link.active {
+      color: var(--primary);
+    }
+    
+    .user-greeting {
+      font-weight: 600;
+      color: var(--primary);
+      margin-right: 15px;
+      display: flex;
+      align-items: center;
+    }
+
+    .dashboard-container {
+      max-width: 1100px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+    }
+    
+    .page-title {
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 30px;
+    }
+    
+    .nav-tabs {
+      border-bottom: 2px solid rgba(122,0,204,0.1);
+      margin-bottom: 24px;
+    }
+    
+    .nav-tabs .nav-link {
+      border: none;
+      color: #777;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: 10px 10px 0 0;
+    }
+    
+    .nav-tabs .nav-link.active {
+      background: rgba(255,255,255,0.7);
+      color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+    }
+    
+    .nav-tabs .nav-link:hover:not(.active) {
+      background: rgba(255,255,255,0.4);
+      color: var(--primary-light);
+    }
+    
+    .report-card {
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(122,0,204,0.08);
+      padding: 24px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(122,0,204,0.06);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .report-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(122,0,204,0.12);
+    }
+    
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .report-date {
+      color: #777;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    
+    .btn-view {
+      background: var(--bg-light);
+      color: var(--primary);
+      border: 1px solid rgba(122,0,204,0.2);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    
+    .btn-view:hover {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+    
+    .score-item {
+      background: #fafafa;
+      padding: 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--primary-light);
+    }
+    
+    .score-item.High { border-left-color: #ef4444; }
+    .score-item.Moderate { border-left-color: #f59e0b; }
+    .score-item.Low { border-left-color: #10b981; }
+    
+    .score-label {
+      font-size: 0.8rem;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    
+    .score-value {
+      font-weight: 700;
+      color: #333;
+      font-size: 1.1rem;
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 16px;
+      border: 2px dashed rgba(122,0,204,0.2);
+    }
+    
+    .empty-state p {
+      color: #777;
+      margin-bottom: 20px;
+    }
+
+    /* =====================================================
+       HEALTH TRENDS TAB STYLES
+       ===================================================== */
+
+    .trends-loading {
+      text-align: center;
+      padding: 60px 20px;
+      color: #999;
+    }
+    .trends-loading .spinner {
+      display: inline-block;
+      width: 40px; height: 40px;
+      border: 4px solid rgba(122,0,204,0.15);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* --- Alerts Banner --- */
+    .alerts-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .alert-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1px solid transparent;
+      backdrop-filter: blur(12px);
+      animation: alertSlideIn 0.5s ease-out both;
+    }
+    .alert-card:nth-child(2) { animation-delay: 0.1s; }
+    .alert-card:nth-child(3) { animation-delay: 0.2s; }
+    .alert-card:nth-child(4) { animation-delay: 0.3s; }
+
+    @keyframes alertSlideIn {
+      from { opacity: 0; transform: translateX(-16px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .alert-card.severity-warning {
+      background: linear-gradient(135deg, rgba(251,191,36,0.12), rgba(245,158,11,0.06));
+      border-color: rgba(245,158,11,0.30);
+    }
+    .alert-card.severity-danger {
+      background: linear-gradient(135deg, rgba(239,68,68,0.12), rgba(225,29,72,0.06));
+      border-color: rgba(239,68,68,0.30);
+      animation: alertPulse 2.5s ease-in-out infinite alternate;
+    }
+    @keyframes alertPulse {
+      from { box-shadow: 0 0 0 0 rgba(239,68,68,0.08); }
+      to   { box-shadow: 0 0 20px 4px rgba(239,68,68,0.12); }
+    }
+    .alert-icon { font-size: 1.6rem; flex-shrink: 0; margin-top: 2px; }
+    .alert-body { flex: 1; }
+    .alert-type {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 3px;
+      color: #888;
+    }
+    .alert-message { font-size: 0.92rem; color: #333; line-height: 1.45; }
+
+    /* --- Glass Card --- */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: 0 8px 32px rgba(122,0,204,0.06);
+      padding: 28px;
+      margin-bottom: 24px;
+      transition: box-shadow 0.3s;
+    }
+    .glass-card:hover {
+      box-shadow: 0 12px 40px rgba(122,0,204,0.10);
+    }
+    .glass-card-title {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* --- Chart containers --- */
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      max-height: 380px;
+    }
+    .chart-wrapper-small {
+      position: relative;
+      width: 100%;
+      max-height: 260px;
+    }
+
+    /* --- Summary Stats Grid --- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 20px;
+      border: 1px solid rgba(122,0,204,0.08);
+      text-align: center;
+      transition: transform 0.25s, box-shadow 0.25s;
+      animation: statFadeIn 0.6s ease-out both;
+    }
+    .stat-card:nth-child(2) { animation-delay: 0.1s; }
+    .stat-card:nth-child(3) { animation-delay: 0.2s; }
+    .stat-card:nth-child(4) { animation-delay: 0.3s; }
+
+    @keyframes statFadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 24px rgba(122,0,204,0.10);
+    }
+    .stat-condition {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #888;
+      margin-bottom: 6px;
+    }
+    .stat-current {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .stat-delta {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .stat-delta.up   { color: #ef4444; }
+    .stat-delta.down { color: #10b981; }
+    .stat-delta.flat { color: #888; }
+    .stat-label {
+      font-size: 0.72rem;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    /* Color dots for conditions */
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+    .dot-pcos { background: var(--chart-pcos); }
+    .dot-thyroid { background: var(--chart-thyroid); }
+    .dot-infertility { background: var(--chart-infertility); }
+    .dot-menopause { background: var(--chart-menopause); }
+
+    /* --- Metric selector pills --- */
+    .metric-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .metric-pill {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1.5px solid rgba(122,0,204,0.2);
+      background: transparent;
+      color: #666;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .metric-pill:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .metric-pill.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* --- Danger zone shading (canvas plugin draws it, but label styling) --- */
+    .chart-legend-note {
+      font-size: 0.75rem;
+      color: #aaa;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-container { padding: 0 12px 40px; }
+      .glass-card { padding: 18px; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/">SheAnalyze</a>
+      <div class="navbar-nav ms-auto gap-3 align-items-center">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/start-assessment">New Assessment</a>
+        <a class="nav-link" href="/image-analysis">New Image Analysis</a>
+        
+        <div class="d-flex align-items-center ms-3 border-start ps-3">
+          <span class="user-greeting">👋 Hi, {{ current_user.username }}</span>
+          <a class="btn-view" href="{{ url_for('auth.logout') }}" style="background:transparent;">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="dashboard-container">
+    <h2 class="page-title">Your Health Dashboard</h2>
+    
+    <ul class="nav nav-tabs" id="dashboardTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="assessments-tab" data-bs-toggle="tab" data-bs-target="#assessments" type="button" role="tab" aria-controls="assessments" aria-selected="true">
+          Symptom Assessments
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="images-tab" data-bs-toggle="tab" data-bs-target="#images" type="button" role="tab" aria-controls="images" aria-selected="false">
+          Image Analyses
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="trends-tab" data-bs-toggle="tab" data-bs-target="#trends" type="button" role="tab" aria-controls="trends" aria-selected="false">
+          📊 Health Trends
+        </button>
+      </li>
+    </ul>
+    
+    <div class="tab-content" id="dashboardTabsContent">
+      <!-- Assessments Tab -->
+      <div class="tab-pane fade show active" id="assessments" role="tabpanel" aria-labelledby="assessments-tab">
+        
+        {% if reports %}
+          {% for r in reports %}
+          <div class="report-card">
+            <div class="report-header">
+              <span class="report-date">📅 {{ r.created_at.strftime('%B %d, %Y - %H:%M') }}</span>
+              <a href="{{ url_for('dashboard.view_report', report_id=r.id) }}" class="btn-view">View Details →</a>
+            </div>
+            
+            <div class="score-grid">
+              {% if r.pcos_score %}
+              <div class="score-item {{ r.pcos_level }}">
+                <div class="score-label">PCOS</div>
+                <div class="score-value">{{ r.pcos_score }}% ({{ r.pcos_level }})</div>
+              </div>
+              {% endif %}
+              
+              {% if r.thyroid_score %}
+              <div class="score-item {{ r.thyroid_level }}">
+                <div class="score-label">Thyroid</div>
+                <div class="score-value">{{ r.thyroid_score }}% ({{ r.thyroid_level }})</div>
+              </div>
+              {% endif %}
+              
+              {% if r.infertility_score %}
+              <div class="score-item {{ r.infertility_level }}">
+                <div class="score-label">Infertility</div>
+                <div class="score-value">{{ r.infertility_score }}% ({{ r.infertility_level }})</div>
+              </div>
+              {% endif %}
+              
+              {% if r.menopause_score %}
+              <div class="score-item {{ r.menopause_level }}">
+                <div class="score-label">Menopause</div>
+                <div class="score-value">{{ r.menopause_score }}% ({{ r.menopause_level }})</div>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div style="font-size: 40px; margin-bottom:10px;">📋</div>
+            <h4>No assessments yet</h4>
+            <p>You haven't taken any symptom-based health assessments.</p>
+            <a href="/start-assessment" class="btn btn-primary" style="background-color: var(--primary); border:none;">Take an Assessment</a>
+          </div>
+        {% endif %}
+        
+      </div>
+      
+      <!-- Image Analyses Tab -->
+      <div class="tab-pane fade" id="images" role="tabpanel" aria-labelledby="images-tab">
+        
+        {% if image_reports %}
+          {% for r in image_reports %}
+          <div class="report-card">
+            <div class="report-header">
+              <span class="report-date">📅 {{ r.created_at.strftime('%B %d, %Y - %H:%M') }}</span>
+              <a href="{{ url_for('dashboard.view_image_report', report_id=r.id) }}" class="btn-view">View Details →</a>
+            </div>
+            
+            <div class="d-flex align-items-center gap-4">
+              <img src="data:image/png;base64,{{ r.original_image }}" alt="Scan" style="height: 80px; width: 80px; object-fit: cover; border-radius: 8px; border: 1px solid #ddd;">
+              
+              <div>
+                {% if r.model_type == 'pcos' %}
+                  <h5 style="margin:0; font-weight:600; color:#333;">PCOS Ultrasound Analysis</h5>
+                  <p style="margin:4px 0 0; color:#555;">Result: <strong>{{ r.prediction }}</strong> ({{ r.confidence | round(1) }}%)</p>
+                {% else %}
+                  <h5 style="margin:0; font-weight:600; color:#333;">Thyroid Nodule Detection</h5>
+                  <p style="margin:4px 0 0; color:#555;">Analyzed for nodules</p>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div style="font-size: 40px; margin-bottom:10px;">🔬</div>
+            <h4>No image analyses yet</h4>
+            <p>You haven't uploaded any ultrasound or scan images.</p>
+            <a href="/image-analysis" class="btn btn-primary" style="background-color: var(--primary); border:none;">Upload an Image</a>
+          </div>
+        {% endif %}
+        
+      </div>
+
+      <!-- ===== HEALTH TRENDS TAB ===== -->
+      <div class="tab-pane fade" id="trends" role="tabpanel" aria-labelledby="trends-tab">
+
+        <!-- Loading State -->
+        <div id="trends-loading" class="trends-loading">
+          <div class="spinner"></div>
+          <p>Loading your health trends…</p>
+        </div>
+
+        <!-- Content (hidden until data loads) -->
+        <div id="trends-content" style="display:none;">
+
+          <!-- Alerts Banner -->
+          <div id="alerts-banner" class="alerts-banner"></div>
+
+          <!-- Summary Stat Cards -->
+          <div id="stats-grid" class="stats-grid"></div>
+
+          <!-- Risk Score Trend Chart -->
+          <div class="glass-card">
+            <div class="glass-card-title">📈 Risk Score Trends Over Time</div>
+            <div class="chart-wrapper">
+              <canvas id="riskTrendChart"></canvas>
+            </div>
+            <p class="chart-legend-note">The shaded red zone indicates risk scores above 60% (High risk threshold)</p>
+          </div>
+
+          <!-- Metrics Chart (BMI, hormones, etc.) -->
+          <div id="metrics-section" class="glass-card" style="display:none;">
+            <div class="glass-card-title">🔬 Health Metrics Over Time</div>
+            <div id="metric-pills" class="metric-pills"></div>
+            <div class="chart-wrapper-small">
+              <canvas id="metricsChart"></canvas>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Empty State (shown when < 2 assessments) -->
+        <div id="trends-empty" style="display:none;">
+          <div class="empty-state">
+            <div style="font-size: 48px; margin-bottom:12px;">📊</div>
+            <h4>Not enough data for trends</h4>
+            <p>Take at least <strong>2 assessments</strong> to start seeing your health progression over time.<br>
+              Each assessment builds a data point on your personal health timeline.</p>
+            <a href="/start-assessment" class="btn btn-primary" style="background-color: var(--primary); border:none;">Take an Assessment</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+  // =====================================================
+  //  HEALTH TRENDS — Chart.js + Deterioration Alerts
+  // =====================================================
+  (function() {
+    const COLORS = {
+      pcos:        { line: '#9333ea', bg: 'rgba(147,51,234,0.13)' },
+      thyroid:     { line: '#0d9488', bg: 'rgba(13,148,136,0.13)' },
+      infertility: { line: '#e11d48', bg: 'rgba(225,29,72,0.13)' },
+      menopause:   { line: '#d97706', bg: 'rgba(217,119,6,0.13)'  },
+    };
+    const CONDITION_LABELS = {
+      pcos: 'PCOS', thyroid: 'Thyroid',
+      infertility: 'Infertility', menopause: 'Menopause',
+    };
+
+    let riskChart = null;
+    let metricsChart = null;
+    let trendData = null;
+    let trendsLoaded = false;
+
+    // --- Lazy-load on tab activation ---
+    const trendsTab = document.getElementById('trends-tab');
+    if (trendsTab) {
+      trendsTab.addEventListener('shown.bs.tab', () => {
+        if (!trendsLoaded) loadTrends();
+      });
+    }
+
+    async function loadTrends() {
+      try {
+        const res = await fetch('/dashboard/api/trends');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        trendData = await res.json();
+        trendsLoaded = true;
+
+        document.getElementById('trends-loading').style.display = 'none';
+
+        if (trendData.total_assessments < 2) {
+          document.getElementById('trends-empty').style.display = 'block';
+          return;
+        }
+
+        document.getElementById('trends-content').style.display = 'block';
+        renderAlerts(trendData.alerts);
+        renderStats(trendData);
+        renderRiskChart(trendData);
+        renderMetricsSection(trendData);
+
+      } catch (err) {
+        console.error('Failed to load trends:', err);
+        document.getElementById('trends-loading').innerHTML =
+          '<p style="color:#e11d48;">Failed to load trend data. Please try again.</p>';
+      }
+    }
+
+    // ===================== ALERTS =====================
+    function renderAlerts(alerts) {
+      const banner = document.getElementById('alerts-banner');
+      if (!alerts || alerts.length === 0) {
+        banner.innerHTML = `
+          <div class="alert-card" style="background:linear-gradient(135deg,rgba(16,185,129,0.10),rgba(16,185,129,0.04));border-color:rgba(16,185,129,0.25);">
+            <span class="alert-icon">✅</span>
+            <div class="alert-body">
+              <div class="alert-type">All Clear</div>
+              <div class="alert-message">No deterioration alerts detected. Your risk scores appear stable. Keep up the great work!</div>
+            </div>
+          </div>`;
+        return;
+      }
+      banner.innerHTML = alerts.map(a => `
+        <div class="alert-card severity-${a.severity}">
+          <span class="alert-icon">${a.icon}</span>
+          <div class="alert-body">
+            <div class="alert-type">${a.type.replace(/_/g, ' ')} — ${a.condition}</div>
+            <div class="alert-message">${a.message}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =================== SUMMARY STATS ===================
+    function renderStats(data) {
+      const grid = document.getElementById('stats-grid');
+      const conditions = ['pcos', 'thyroid', 'infertility', 'menopause'];
+      let html = '';
+
+      conditions.forEach(cond => {
+        const scores = data.scores[cond].filter(s => s !== null);
+        if (scores.length === 0) return;
+
+        const latest = scores[scores.length - 1];
+        const first  = scores[0];
+        const delta  = latest - first;
+        const deltaStr = delta > 0 ? `↑ +${delta.toFixed(1)}` : delta < 0 ? `↓ ${delta.toFixed(1)}` : '→ 0.0';
+        const deltaClass = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+
+        // Color the current score by level
+        let scoreColor = '#10b981';
+        if (latest >= 60) scoreColor = '#ef4444';
+        else if (latest >= 30) scoreColor = '#f59e0b';
+
+        html += `
+          <div class="stat-card">
+            <div class="stat-condition"><span class="dot dot-${cond}"></span>${CONDITION_LABELS[cond]}</div>
+            <div class="stat-current" style="color:${scoreColor}">${latest.toFixed(1)}%</div>
+            <div class="stat-delta ${deltaClass}">${deltaStr} pts</div>
+            <div class="stat-label">vs first assessment</div>
+          </div>`;
+      });
+
+      grid.innerHTML = html || '<p style="color:#999;text-align:center;">No score data available.</p>';
+    }
+
+    // ================ RISK TREND CHART ================
+    function renderRiskChart(data) {
+      const ctx = document.getElementById('riskTrendChart').getContext('2d');
+      const labels = data.dates.map(d => {
+        const dt = new Date(d);
+        return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      });
+
+      const datasets = [];
+      const conditions = ['pcos', 'thyroid', 'infertility', 'menopause'];
+
+      conditions.forEach(cond => {
+        const scores = data.scores[cond];
+        // Only include if at least one non-null value
+        if (!scores.some(s => s !== null)) return;
+
+        // Create gradient fill
+        const gradient = ctx.createLinearGradient(0, 0, 0, 380);
+        gradient.addColorStop(0, COLORS[cond].bg);
+        gradient.addColorStop(1, 'rgba(255,255,255,0)');
+
+        datasets.push({
+          label: CONDITION_LABELS[cond],
+          data: scores,
+          borderColor: COLORS[cond].line,
+          backgroundColor: gradient,
+          borderWidth: 2.5,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          pointBackgroundColor: COLORS[cond].line,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 2,
+          spanGaps: true,
+        });
+      });
+
+      // Danger zone plugin (draws shaded area above 60%)
+      const dangerZonePlugin = {
+        id: 'dangerZone',
+        beforeDraw(chart) {
+          const { ctx, chartArea: {left, right, top, bottom}, scales: {y} } = chart;
+          const yPos = y.getPixelForValue(60);
+          if (yPos > top) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(239,68,68,0.05)';
+            ctx.fillRect(left, top, right - left, yPos - top);
+            // Dashed line at 60%
+            ctx.strokeStyle = 'rgba(239,68,68,0.25)';
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([6, 4]);
+            ctx.beginPath();
+            ctx.moveTo(left, yPos);
+            ctx.lineTo(right, yPos);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      };
+
+      riskChart = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        plugins: [dangerZonePlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 1200, easing: 'easeOutQuart' },
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              labels: {
+                font: { family: 'Poppins', weight: '600', size: 12 },
+                usePointStyle: true,
+                pointStyle: 'circle',
+                padding: 20,
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(255,255,255,0.96)',
+              titleColor: '#333',
+              bodyColor: '#555',
+              borderColor: 'rgba(122,0,204,0.15)',
+              borderWidth: 1,
+              cornerRadius: 10,
+              titleFont: { family: 'Poppins', weight: '700' },
+              bodyFont: { family: 'Poppins' },
+              padding: 12,
+              callbacks: {
+                label: function(ctx) {
+                  if (ctx.raw === null) return null;
+                  const cond = conditions[ctx.datasetIndex] || '';
+                  const lvl = data.levels[cond] ? data.levels[cond][ctx.dataIndex] : '';
+                  return `${ctx.dataset.label}: ${ctx.raw.toFixed(1)}% (${lvl || '—'})`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0, max: 100,
+              ticks: {
+                callback: v => v + '%',
+                font: { family: 'Poppins', size: 11 },
+                color: '#999',
+              },
+              grid: { color: 'rgba(0,0,0,0.04)' },
+            },
+            x: {
+              ticks: {
+                font: { family: 'Poppins', size: 11 },
+                color: '#999',
+              },
+              grid: { display: false },
+            }
+          }
+        }
+      });
+    }
+
+    // ================ METRICS CHART ================
+    function renderMetricsSection(data) {
+      const metricKeys = Object.keys(data.metrics || {});
+      if (metricKeys.length === 0) return;
+
+      document.getElementById('metrics-section').style.display = 'block';
+
+      // Build pills
+      const pillsContainer = document.getElementById('metric-pills');
+      pillsContainer.innerHTML = metricKeys.map((m, i) => {
+        const label = m.replace(/_/g, ' ');
+        return `<button class="metric-pill${i === 0 ? ' active' : ''}" data-metric="${m}">${label}</button>`;
+      }).join('');
+
+      // Init chart with first metric
+      renderMetricChart(data, metricKeys[0]);
+
+      // Pill click handlers
+      pillsContainer.querySelectorAll('.metric-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          pillsContainer.querySelectorAll('.metric-pill').forEach(p => p.classList.remove('active'));
+          pill.classList.add('active');
+          renderMetricChart(data, pill.dataset.metric);
+        });
+      });
+    }
+
+    function renderMetricChart(data, metricKey) {
+      const ctx = document.getElementById('metricsChart').getContext('2d');
+      const labels = data.dates.map(d => {
+        const dt = new Date(d);
+        return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      });
+
+      const values = data.metrics[metricKey];
+      const label = metricKey.replace(/_/g, ' ');
+
+      const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+      gradient.addColorStop(0, 'rgba(122,0,204,0.15)');
+      gradient.addColorStop(1, 'rgba(255,255,255,0)');
+
+      if (metricsChart) metricsChart.destroy();
+
+      metricsChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: label,
+            data: values,
+            borderColor: '#7a00cc',
+            backgroundColor: gradient,
+            borderWidth: 2.5,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 5,
+            pointHoverRadius: 8,
+            pointBackgroundColor: '#7a00cc',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            spanGaps: true,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 800, easing: 'easeOutQuart' },
+          plugins: {
+            legend: {
+              labels: {
+                font: { family: 'Poppins', weight: '600', size: 12 },
+                usePointStyle: true,
+                padding: 16,
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(255,255,255,0.96)',
+              titleColor: '#333',
+              bodyColor: '#555',
+              borderColor: 'rgba(122,0,204,0.15)',
+              borderWidth: 1,
+              cornerRadius: 10,
+              titleFont: { family: 'Poppins', weight: '700' },
+              bodyFont: { family: 'Poppins' },
+              padding: 12,
+            }
+          },
+          scales: {
+            y: {
+              ticks: {
+                font: { family: 'Poppins', size: 11 },
+                color: '#999',
+              },
+              grid: { color: 'rgba(0,0,0,0.04)' },
+            },
+            x: {
+              ticks: {
+                font: { family: 'Poppins', size: 11 },
+                color: '#999',
+              },
+              grid: { display: false },
+            }
+          }
+        }
+      });
+    }
+
+  })();
+  </script>
+
+  <!-- Chatbot Integration -->
+  {% include 'chatbot_widget.html' %}
+</body>
+</html>

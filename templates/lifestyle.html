@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lifestyle & Family History - Women's Health AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(-45deg, #caf4ff, #f9f8f8, #f4cef4, #c8eafb);
+    background-size: 400% 400%;
+    animation: gradientFlow 12s ease infinite;
+    margin: 0;
+    padding: 0;
+  }
+
+  @keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+    .container {
+      max-width: 850px;
+      margin: 60px auto;
+      background: #fff;
+      padding: 40px 50px;
+      border-radius: 25px;
+      box-shadow: 0 8px 25px rgba(255, 182, 193, 0.25);
+      transition: all 0.3s ease;
+    }
+
+    .container:hover {
+      transform: translateY(-3px);
+    }
+
+    h1 {
+      text-align: center;
+      color:  #7e0bc1;
+      margin-bottom: 25px;
+      font-size: 28px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+    }
+
+    fieldset {
+      border: 2px solid #8e49c3;
+      border-radius: 15px;
+      padding: 25px;
+      background: #f9f5fa;
+      transition: 0.3s ease;
+    }
+
+    fieldset:hover {
+      box-shadow: 0 0 10px rgba(231, 84, 128, 0.1);
+    }
+
+    legend {
+      font-weight: 600;
+      color:  #7e0bc1;
+      font-size: 18px;
+      padding: 0 8px;
+    }
+
+    label {
+      display: block;
+      margin: 8px 0;
+      color: #444;
+      font-size: 15px;
+    }
+
+    input[type="checkbox"] {
+      margin-right: 10px;
+      accent-color:  #7e0bc1;
+      transform: scale(1.2);
+    }
+
+    button {
+      background: linear-gradient(90deg,#7e0bc1, #ba28f4);
+      color: white;
+      border: none;
+      padding: 14px 35px;
+      border-radius: 30px;
+      font-size: 17px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s ease;
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #886cf8, #fce1f0);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(151, 13, 238, 0.3);
+    }
+
+    .section-title {
+      font-weight: 600;
+      font-size: 17px;
+      color:#7e0bc1;
+      margin-top: 25px;
+      margin-bottom: 10px;
+      border-bottom: 1.5px solid #dcb9f8;
+      padding-bottom: 5px;
+    }
+
+    footer {
+      text-align: center;
+      color: #999;
+      font-size: 14px;
+      margin-top: 30px;
+    }
+
+    footer span {
+      color: #e75480;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1> Lifestyle & Family History</h1>
+
+    <form action="{{ url_for('lab_reports') }}" method="POST">
+      <!-- Preserve previous selections -->
+      {% for key, values in request.form.lists() %}
+          {% for v in values %}
+              <input type="hidden" name="{{ key }}" value="{{ v }}">
+          {% endfor %}
+      {% endfor %}
+
+      <input type="hidden" name="bmi" value="{{ bmi }}">
+      <input type="hidden" name="cycle" value="{{ cycle }}">
+      <input type="hidden" name="flow" value="{{ flow }}">
+      <input type="hidden" name="age" value="{{ age }}">
+
+      
+      <fieldset>
+        <label><input type="checkbox" name="symptoms" value="irregular_or_absent_periods"> Irregular or absent periods</label>
+        <label><input type="checkbox" name="symptoms" value="excessive_hair_growth"> Excessive hair growth (face, chest, back)</label>
+        <label><input type="checkbox" name="symptoms" value="weight_gain"> Weight gain or difficulty losing weight</label>
+        <label><input type="checkbox" name="symptoms" value="acne"> Acne (especially adult acne)</label>
+        <label><input type="checkbox" name="symptoms" value="hair_loss_thinning"> Hair loss or thinning</label>
+        <label><input type="checkbox" name="symptoms" value="dark_patches_skin"> Dark patches of skin (neck, armpits)</label>
+        <label><input type="checkbox" name="symptoms" value="difficulty_getting_pregnant"> Difficulty getting pregnant</label>
+      
+        <label><input type="checkbox" name="thyroid" value="unexplained_weight_changes"> Unexplained weight changes</label>
+        <label><input type="checkbox" name="thyroid" value="extreme_fatigue"> Extreme fatigue or low energy</label>
+        <label><input type="checkbox" name="thyroid" value="cold_or_heat_sensitivity"> Cold or heat sensitivity</label>
+        <label><input type="checkbox" name="thyroid" value="dry_skin_or_sweating"> Dry skin or excessive sweating</label>
+        <label><input type="checkbox" name="thyroid" value="heart_palpitations"> Heart palpitations</label>
+        <label><input type="checkbox" name="thyroid" value="anxiety_depression"> Anxiety or depression</label>
+        <label><input type="checkbox" name="thyroid" value="constipation_or_frequent_bowel"> Constipation or frequent bowel changes</label>
+        <label><input type="checkbox" name="thyroid" value="memory_issues"> Memory problems or brain fog</label>
+      
+        <label><input type="checkbox" name="menopause" value="pale_skin"> Pale skin or nails</label>
+        <label><input type="checkbox" name="menopause" value="shortness_of_breath"> Shortness of breath during activities</label>
+        <label><input type="checkbox" name="menopause" value="cold_hands_feet"> Cold hands and feet</label>
+        <label><input type="checkbox" name="menopause" value="brittle_nails"> Brittle nails</label>
+        <label><input type="checkbox" name="menopause" value="unusual_cravings"> Unusual cravings</label>
+        <label><input type="checkbox" name="menopause" value="restless_leg_syndrome"> Restless leg syndrome</label>
+        <label><input type="checkbox" name="infertility" value="heavy_menstrual_periods"> Heavy menstrual periods</label>
+        <label><input type="checkbox" name="infertility" value="hot_flashes"> Hot flashes</label>
+        <label><input type="checkbox" name="infertility" value="vaginal_dryness"> Vaginal dryness</label>
+        <label><input type="checkbox" name="infertility" value="joint_pain"> Joint pain</label>
+        <label><input type="checkbox" name="infertility" value="reduced_fertility"> Reduced fertility or difficulty conceiving</label>
+        <label><input type="checkbox" name="infertility" value="bone_loss"> Bone loss</label>
+        <label><input type="checkbox" name="infertility" value="mood_swings"> Mood swings</label>
+        <label><input type="checkbox" name="infertility" value="sleep_problems"> Sleep problems</label>
+        <label><input type="checkbox" name="infertility" value="decreased_libido"> Decreased libido</label>
+        <label><input type="checkbox" name="infertility" value="breast_tenderness"> Breast tenderness</label>
+        <label><input type="checkbox" name="infertility" value="pelvic_pain"> Pelvic pain</label>
+      </fieldset>
+
+      <div class="section-title"> Family Medical History</div>
+      <fieldset>
+        <label><input type="checkbox" name="family_history" value="PCOS/PCOD"> PCOS / PCOD</label>
+        <label><input type="checkbox" name="family_history" value="Thyroid"> Thyroid disorders</label>
+        <label><input type="checkbox" name="family_history" value="Diabetes"> Diabetes</label>
+        <label><input type="checkbox" name="family_history" value="Infertility"> Infertility</label>
+        <label><input type="checkbox" name="family_history" value="Anemia"> Anemia</label>
+        <label><input type="checkbox" name="family_history" value="Early Menopause"> Early menopause</label>
+      </fieldset>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-top: 10px;">
+        <a href="javascript:history.back()" style="
+          background: transparent;
+          color: #7e0bc1;
+          border: 2px solid #7e0bc1;
+          padding: 12px 28px;
+          border-radius: 30px;
+          font-size: 16px;
+          cursor: pointer;
+          font-weight: 600;
+          transition: 0.3s ease;
+          text-decoration: none;
+          display: inline-block;
+        " onmouseover="this.style.background='#7e0bc1';this.style.color='white';" onmouseout="this.style.background='transparent';this.style.color='#7e0bc1';">← Back</a>
+        <button type="submit">Next ➜ Optional Lab Reports</button>
+      </div>
+    </form>
+
+    <footer>Made with <span>💖</span> for Women's Health Awareness</footer>
+  </div>
+
+</body>
+</html>

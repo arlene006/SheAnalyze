@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assessment Report Details - SheAnalyze</title>
+  
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --primary: #7a00cc;
+      --primary-light: #a14ddb;
+      --accent-pink: #f18ec9;
+      --bg-light: #f8f1ff;
+      --high-risk: #ef4444;
+      --moderate-risk: #f59e0b;
+      --low-risk: #10b981;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #f8f1ff 0%, #ede4f7 50%, #fce4ec 100%);
+      min-height: 100vh;
+    }
+
+    .navbar-custom {
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 16px rgba(122,0,204,0.08);
+      padding: 12px 0;
+    }
+    
+    .navbar-custom .navbar-brand {
+      font-weight: 800;
+      font-size: 1.6rem;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .report-container {
+      max-width: 900px;
+      margin: 40px auto;
+      padding: 0 20px 60px;
+    }
+
+    .report-header {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 32px rgba(122,0,204,0.1);
+      border: 1px solid rgba(122,0,204,0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-info h1 {
+      font-weight: 800;
+      color: var(--primary);
+      margin: 0 0 8px 0;
+      font-size: 2rem;
+    }
+
+    .header-info p {
+      color: #666;
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .btn-back {
+      background: var(--bg-light);
+      color: var(--primary);
+      border: 1px solid rgba(122,0,204,0.2);
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-back:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .result-card {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(16px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 30px;
+      box-shadow: 0 8px 32px rgba(122,0,204,0.1);
+      border: 1px solid rgba(122,0,204,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 6px;
+      height: 100%;
+    }
+
+    .card-high::before { background: var(--high-risk); }
+    .card-moderate::before { background: var(--moderate-risk); }
+    .card-low::before { background: var(--low-risk); }
+
+    .disease-title {
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: #333;
+      margin-top: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .risk-badge {
+      font-size: 1rem;
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .badge-High { background: var(--high-risk); }
+    .badge-Moderate { background: var(--moderate-risk); }
+    .badge-Low { background: var(--low-risk); }
+
+    .score-banner {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .score-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: white;
+    }
+
+    .circle-High { background: linear-gradient(135deg, #f87171, #ef4444); }
+    .circle-Moderate { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+    .circle-Low { background: linear-gradient(135deg, #34d399, #10b981); }
+
+    .score-desc {
+      flex: 1;
+      font-size: 1.1rem;
+      color: #444;
+      font-weight: 500;
+    }
+
+    h4 {
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 24px;
+      margin-bottom: 16px;
+    }
+
+    .factors-list {
+      background: #fafafa;
+      padding: 20px 20px 20px 40px;
+      border-radius: 12px;
+      border-left: 4px solid var(--primary-light);
+    }
+
+    .factors-list li {
+      margin-bottom: 8px;
+      color: #444;
+    }
+
+    .disclaimer {
+      background: rgba(255,255,255,0.7);
+      padding: 20px;
+      border-radius: 12px;
+      border-left: 4px solid var(--accent-pink);
+      color: #666;
+      font-size: 0.9rem;
+      margin-top: 40px;
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-custom sticky-top">
+    <div class="container">
+      <a class="navbar-brand" href="/">SheAnalyze</a>
+    </div>
+  </nav>
+
+  <div class="report-container">
+    <div class="report-header">
+      <div class="header-info">
+        <h1>Assessment Report</h1>
+        <p>Generated on {{ report_date.strftime('%B %d, %Y - %H:%M') }}</p>
+      </div>
+      <div style="display: flex; gap: 15px; align-items: center;">
+        <a href="{{ url_for('dashboard.download_assessment_pdf', report_id=report_id) }}" class="btn-back" style="background:var(--primary-light); color:white; border:none; box-shadow: 0 4px 12px rgba(122,0,204,0.2);">
+          📄 Download PDF
+        </a>
+        <a href="{{ url_for('dashboard.index') }}" class="btn-back">
+          ← Back to Dashboard
+        </a>
+      </div>
+    </div>
+
+    {% for name, data in results.items() %}
+    <div class="result-card card-{{ data.level | lower }}">
+      <h2 class="disease-title">
+        {{ name }}
+        <span class="risk-badge badge-{{ data.level }}">{{ data.level }} Risk</span>
+      </h2>
+
+      <div class="score-banner">
+        <div class="score-circle circle-{{ data.level }}">
+          {{ data.score }}%
+        </div>
+        <div class="score-desc">
+          {{ data.desc }}
+        </div>
+      </div>
+
+      {% if data.factors and data.factors|length > 0 %}
+        <h4>Key Contributing Factors</h4>
+        <p style="color:#666; margin-bottom:12px;">Based on your inputs, the following factors contributed most to this assessment:</p>
+        <ul class="factors-list">
+          {% for factor in data.factors %}
+            <li>{{ factor }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if data.recommendations and data.recommendations|length > 0 %}
+      <div class="mt-4">
+        <h4 style="color:var(--primary); font-weight:600; font-size:1.3rem;">
+          <i class="fas fa-clipboard-list" style="margin-right:8px;"></i> Personalized Action Plan
+        </h4>
+        <div style="background:linear-gradient(to right, #ffffff, #fcf8ff); padding:20px; border-radius:12px; border-left:4px solid var(--primary-light); box-shadow: 0 4px 15px rgba(0,0,0,0.03);">
+          <ul style="padding-left:1.5rem; margin-bottom:0; color:#444;">
+            {% for rec in data.recommendations %}
+            <li style="margin-bottom:8px; line-height:1.5;">{{ rec }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div class="disclaimer">
+      <strong>Important Medical Disclaimer:</strong> This historical report is for informational purposes only and is generated by an AI model. It is not a clinical diagnosis or medical advice. Please consult with a healthcare professional before making any medical decisions.
+    </div>
+  </div>
+
+</body>
+</html>

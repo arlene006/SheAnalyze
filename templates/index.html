@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Women's Health AI - Basic Info</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+  /* -------------------- Animated Background -------------------- */
+  body {
+    font-family: "Poppins", sans-serif;
+    background: linear-gradient(-45deg, #caf4ff, #f9f8f8, #f4cef4, #c8eafb);
+    background-size: 400% 400%;
+    animation: gradientFlow 12s ease infinite;
+    margin: 0;
+    padding: 0;
+  }
+
+  @keyframes gradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* -------------------- Form Container -------------------- */
+  .container {
+    max-width: 600px;
+    margin: 80px auto;
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .container:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(126, 11, 193, 0.2);
+  }
+
+  h1 {
+    text-align: center;
+    color: #7e0bc1;
+    margin-bottom: 25px;
+    font-weight: 700;
+  }
+
+  /* -------------------- Form Elements -------------------- */
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  label {
+    font-weight: 500;
+    color: #4a148c;
+  }
+
+  /* --- Updated Input Style (Age + BMI Matching Second Design) --- */
+  input[type="number"], select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #d1c4e9;
+    background: #faf5ff;
+    font-size: 16px;
+    transition: all 0.3s ease;
+  }
+
+  input[type="number"]:focus, select:focus {
+    outline: none;
+    border-color: #7e0bc1;
+    box-shadow: 0 0 6px rgba(126, 11, 193, 0.3);
+    background: #f8f0ff;
+  }
+
+  button {
+      background: linear-gradient(90deg,#7e0bc1, #ba28f4);
+      color: white;
+      border: none;
+      padding: 14px 35px;
+      border-radius: 30px;
+      font-size: 17px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s ease;
+      width: fit-content;
+      margin: 0 auto;
+    }
+
+  button:hover {
+      background: linear-gradient(to right, #886cf8, #fce1f0);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(151, 13, 238, 0.3);
+    }
+
+  /* -------------------- BMI Link -------------------- */
+  .bmi-link {
+    text-align: right;
+    font-size: 14px;
+  }
+
+  .bmi-link a {
+    color: #7e0bc1;
+    text-decoration: none;
+    transition: 0.3s ease;
+  }
+
+  .bmi-link a:hover {
+    text-decoration: underline;
+    color: #5c00a3;
+  }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>Basic Information</h1>
+
+    <form action="{{ url_for('lifestyle') }}" method="POST">
+      
+      <label for="age">Age (in years)</label>
+      <input type="number" step="1" id="age" name="age" placeholder="Enter your age" required>
+
+      <label for="bmi">BMI (Body Mass Index)</label>
+      <input type="number" step="0.1" id="bmi" name="bmi" placeholder="Enter your BMI" required>
+
+      <div class="bmi-link">
+        <a href="{{ url_for('bmi_calculator') }}">Don’t know your BMI? Calculate here</a>
+      </div>
+
+      <label for="cycle">Menstrual Cycle Regularity</label>
+      <select id="cycle" name="cycle" required>
+        <option value="" disabled selected>Select</option>
+        <option value="Regular">Regular</option>
+        <option value="Irregular">Irregular</option>
+      </select>
+
+      <label for="flow">Menstrual Flow</label>
+      <select id="flow" name="flow" required>
+        <option value="" disabled selected>Select</option>
+        <option value="Light">Light</option>
+        <option value="Normal">Normal</option>
+        <option value="Heavy">Heavy</option>
+      </select>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 15px; margin-top: 10px;">
+        <a href="{{ url_for('home') }}" style="
+          background: transparent;
+          color: #7e0bc1;
+          border: 2px solid #7e0bc1;
+          padding: 12px 28px;
+          border-radius: 30px;
+          font-size: 16px;
+          cursor: pointer;
+          font-weight: 600;
+          transition: 0.3s ease;
+          text-decoration: none;
+          display: inline-block;
+        " onmouseover="this.style.background='#7e0bc1';this.style.color='white';" onmouseout="this.style.background='transparent';this.style.color='#7e0bc1';">← Back</a>
+        <button type="submit">Next ➜ Lifestyle Page</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Auto-fill BMI from calculator -->
+  <script>
+  const params = new URLSearchParams(window.location.search);
+  const bmi = params.get('bmi');
+  if (bmi) document.getElementById('bmi').value = bmi;
+  </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+content = open(r'e:\WomensHealthApp\WomenCareAI_Project_Report.tex', 'r', encoding='utf-8').read()
+lines = content.split('\n')
+print(f'Total lines: {len(lines)}')
+print(f'Has end document: {"end{document}" in content}')
+print(f'Has Chapter 5 Results: {"Results and Discussion" in content}')
+print(f'Has Chapter 6 Conclusion: {"Conclusion and Future Scope" in content}')
+print(f'Has Bibliography: {"thebibliography" in content}')
+print(f'File size: {len(content)} chars')
