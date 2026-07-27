@@ -42,3 +42,8 @@ utf8_plot_output.txt
 output.txt
 plot_output.txt
 patch_app.py
+
+# Raw Dataset Images & YOLO Runs (Trained models are in models/)
+image_analysis/
+runs/
+
