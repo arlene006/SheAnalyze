@@ -49,3 +49,6 @@ runs/
 
 data/*.csv
 *.csv
+
+# Ignore heavy model files
+models/
