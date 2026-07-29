@@ -47,3 +47,5 @@ patch_app.py
 image_analysis/
 runs/
 
+data/*.csv
+*.csv
