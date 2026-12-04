@@ -1,4 +1,4 @@
-# 🌸 SheAnalyze — AI-Powered Women's Health Diagnostic System
+# 🌸 SHEANALYZE: AI-POWERED WOMEN’S HEALTH PREDICTION AND MONITORING PLATFORM 
 
 > **Her Health in Focus.**  
 > An end-to-end, multi-modal artificial intelligence platform designed for predictive risk assessment, clinical explanation, and medical ultrasound image analysis for major women's health conditions.
